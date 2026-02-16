@@ -1,0 +1,169 @@
+<!-- client-orders-history.component.html -->
+<div class="client-orders-container">
+    <!-- Header -->
+    <header class="client-orders-header">
+      <h1>Mes Commandes</h1>
+      <p class="subtitle">Suivez l'état de vos commandes et recommandez vos plats préférés</p>
+      
+      <!-- Statistiques rapides -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ getTotalOrdersCount() }}</div>
+            <div class="stat-label">Total commandes</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ getDeliveredOrdersCount() }}</div>
+            <div class="stat-label">Commandes livrées</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ getPendingOrdersCount() }}</div>
+            <div class="stat-label">En cours</div>
+          </div>
+        </div>
+      </div>
+    </header>
+  
+    <div class="client-orders-content">
+      <!-- Filtres et recherche -->
+      <div class="filters-section">
+        <div class="search-box">
+          <input 
+            type="text" 
+            placeholder="Rechercher une commande ou un plat..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            class="search-input">
+          <div class="search-icon">🔍</div>
+        </div>
+  
+        <div class="filter-controls">
+          <select [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="status-filter">
+            <option *ngFor="let status of statusOptions" [value]="status.value">
+              {{ status.icon }} {{ status.label }}
+            </option>
+          </select>
+        </div>
+      </div>
+  
+      <!-- Liste des commandes -->
+      <div class="orders-list">
+        <div *ngIf="filteredOrders.length === 0" class="no-orders">
+          <div class="no-orders-icon">📋</div>
+          <h3>Aucune commande trouvée</h3>
+          <p>Aucune commande ne correspond à vos critères de recherche.</p>
+        </div>
+  
+             <!-- Section améliorée pour l'affichage des commandes dans commande.html -->
+
+<div *ngFor="let order of filteredOrders" class="order-card">
+  <!-- Header de la commande -->
+  <div class="order-header">
+    <div class="order-info">
+      <div class="order-number">{{ order.numero }}</div>
+      <div class="order-date">{{ formatDate(order.dateCommande) }}</div>
+    </div>
+    <div class="order-status-total">
+      <div class="order-status" [style.background-color]="getStatusInfo(order.statut).color">
+        {{ getStatusInfo(order.statut).label }}
+      </div>
+      <div class="order-total">{{ getSubTotals(order)  | number:'1.0-0' }} Fcfa</div>
+    </div>
+  </div>
+
+  <!-- Contenu de la commande -->
+  <div class="order-body">
+    <div class="order-content-grid">
+      <!-- Articles commandés avec détails complets -->
+      <div class="order-items">
+        <h4>Articles commandés</h4>
+        <div class="items-table">
+          <div class="items-header">
+            <div class="item-col-name">Produit</div>
+            <div class="item-col-price">Prix unitaire</div>
+            <div class="item-col-qty">Quantité</div>
+            <div class="item-col-total">Total</div>
+          </div>
+          
+          <div *ngFor="let item of order.panierProduits" class="order-item">
+            <div class="item-col-name">
+              <div class="item-name">{{ item.produit.nom }}</div>
+              <div class="item-description">{{ item.produit.description }}</div>
+            </div>
+            <div class="item-col-price">
+              <span class="item-price">{{ item.prixUnitaire | number:'1.0-0' }} Fcfa</span>
+            </div>
+            <div class="item-col-qty">
+              <span class="item-quantity">{{ item.quantite }}</span>
+            </div>
+            <div class="item-col-total">
+              <span class="item-total">{{ getItemTotal(item) | number:'1.0-0' }} Fcfa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Détails de la commande -->
+      <div class="order-details">
+        <h4>Détails</h4>
+        <div class="detail-row">
+          <span class="label">Adresse de livraison:</span>
+          <span class="value">{{ order.adresseLivraison }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Statut:</span>
+          <span class="value">{{ getStatusInfo(order.statut).label }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Date de commande:</span>
+          <span class="value">{{ formatDate(order.dateCommande) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Récapitulatif détaillé -->
+    <div class="order-summary">
+      <div class="summary-breakdown">
+        <div class="summary-row subtotal">
+          <span>Sous-total produits:</span>
+          <span>{{ getSubTotal(order) | number:'1.0-0' }} Fcfa</span>
+        </div>
+        
+        <div *ngIf="hasFraisLivraison(order)" class="summary-row shipping">
+          <span>Frais de livraison:</span>
+          <span>{{ order.fraisLivraison | number:'1.0-0' }} Fcfa</span>
+        </div>
+        
+        <div class="summary-divider"></div>
+        
+        <div class="summary-row total">
+          <span><strong>Total final:</strong></span>
+          <span><strong>{{  getSubTotals(order) | number:'1.0-0' }} Fcfa</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions client -->
+  <div class="order-actions">
+    <div class="secondary-actions">
+      <!-- Statut en temps réel pour les commandes en cours -->
+      <div *ngIf="order.statut === 'EN_PREPARATION' || order.statut === 'EN_LIVRAISON'" class="live-status">
+        <div class="live-indicator"></div>
+        <span>Suivi en temps réel</span>
+      </div>
+    </div>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>

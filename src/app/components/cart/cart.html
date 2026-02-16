@@ -1,0 +1,346 @@
+<div class="cart-container">
+  <!-- Header avec navigation -->
+  <header class="cart-header">
+    <h1>Mon Panier ({{ itemCount }} article{{ itemCount > 1 ? 's' : '' }})</h1>
+    <button (click)="continueShopping()" class="continue-shopping-btn">
+      ← Continuer les achats
+    </button>
+  </header>
+
+ 
+  <!-- Message d'erreur -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+  
+  <!-- Panier vide -->
+  <div *ngIf="cartItems.length === 0" class="empty-cart">
+    <div class="empty-cart-icon">🛒</div>
+    <h3>Votre panier est vide</h3>
+    <p>Ajoutez des produits depuis notre catalogue pour commencer vos achats.</p>
+    <button (click)="continueShopping()" class="continue-shopping-btn">
+      Découvrir nos produits
+    </button>
+  </div>
+
+  <!-- Section panier -->
+  <div *ngIf="cartItems.length > 0" class="cart-section">
+    
+    <!-- Message informatif pour les utilisateurs non connectés -->
+    <div *ngIf="!authService.isAuthenticated()" class="info-banner">
+      <div class="info-icon">ℹ️</div>
+      <div class="info-content">
+        <h4>Vous n'êtes pas connecté</h4>
+        <p>Vous pouvez ajouter des produits au panier et continuer vos achats. La connexion sera demandée uniquement au moment de passer votre commande.</p>
+      </div>
+    </div>
+    <div class="cart-table-container desktop-only">
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Produit</th>
+            <th>Desciption</th>
+            <th>Prix unitaire</th>
+            <th>Quantité</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of cartItems" class="cart-item">
+            <td class="product-image-cell">
+              <img [src]="item.product.image || 'https://via.placeholder.com/50x50'" [alt]="item.product.nom" class="product-image" />
+            </td>
+            <td class="product-name">
+              <div class="product-info">
+                <h4>{{ item.product.nom }}</h4>
+                <div class="stock-info" [ngClass]="getStockStatus(item.product).cssClass">
+                  <span class="stock-message">{{ getStockStatus(item.product).message }}</span>
+                  <span class="stock-count" *ngIf="item.product.stock > 0">({{ item.product.stock }} disponibles)</span>
+                </div>
+              </div>
+            </td>
+            <td class="product-name">
+              <div class="product-info">
+                <p class="product-description">{{ item.product.description }}</p>
+               
+              </div>
+            </td>
+            <td class="product-price">{{ item.product.prix | customPrice}} Fcfa</td>
+            <td class="quantity-controls">
+              <button (click)="decreaseQuantity(item.product.id)" class="quantity-btn" [disabled]="item.quantity <= 1">-</button>
+              <input 
+                type="number" 
+                [value]="item.quantity" 
+                (change)="onQuantityChange(item.product.id, $event)"
+                class="quantity-input"
+                min="1"
+                [max]="getMaxQuantity(item)"
+                [disabled]="item.product.stock <= 0"
+              /> 
+              <button 
+                (click)="increaseQuantity(item.product.id)" 
+                class="quantity-btn" 
+                [disabled]="!canIncreaseQuantity(item)"
+                [title]="!canIncreaseQuantity(item) ? 'Stock insuffisant' : 'Augmenter la quantité'"
+              >+</button>
+            </td>
+            <td class="item-total">{{ (item.product.prix * item.quantity) | customPrice}} Fcfa</td>
+            <td class="action-column">
+              <button (click)="removeItem(item.product.id)" class="remove-btn" title="Retirer du panier">×</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+      <div class="cart-mobile-list  mobile-only" *ngIf="cartItems.length > 0 && isMobile">
+  <div *ngFor="let item of cartItems" class="cart-mobile-item">
+    <img [src]="item.product.image || 'https://via.placeholder.com/50x50'" [alt]="item.product.nom" class="product-image "/>
+    
+    <div class="cart-mobile-details">
+      <h4>{{ item.product.nom }}</h4>
+      <p>{{ item.product.description }}</p>
+      <p class="cart-mobile-price">{{ item.product.prix | customPrice}} Fcfa</p>
+
+      <div class="cart-mobile-actions">
+        <div class="cart-mobile-quantity">
+          <button 
+            (click)="decreaseQuantity(item.product.id)" 
+            class="quantity-btn" 
+            [disabled]="item.quantity <= 1"
+          >-</button>
+
+          <input 
+            type="number" 
+            [value]="item.quantity" 
+            (change)="onQuantityChange(item.product.id, $event)"
+            class="quantity-input"
+            min="1"
+            [max]="getMaxQuantity(item)"
+            [disabled]="item.product.stock <= 0"
+          />
+
+          <button 
+            (click)="increaseQuantity(item.product.id)" 
+            class="quantity-btn"
+            [disabled]="!canIncreaseQuantity(item)"
+            title="Ajouter"
+          >+</button>
+        </div>
+
+        <button 
+          class="cart-mobile-remove" 
+          (click)="removeItem(item.product.id)"
+        >×</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- Adresse de livraison -->
+    <div class="delivery-section">
+      <h3>📦 Adresse de livraison <span class="required-indicator">*</span></h3>
+
+      <!-- Sélection de région -->
+      <div class="region-selection">
+        <label for="region-select">Région de livraison :</label>
+        <div class="region-input-group">
+          <input 
+            [value]="selectedRegion?.nom || ''" 
+            placeholder="Cliquez pour sélectionner une région"
+            class="region-input"
+            readonly
+            (click)="openRegionModal()">
+        </div>
+      </div>
+
+      <!-- Sélection d'adresse -->
+      <div class="adresse-selection" *ngIf="selectedRegion">
+        <label for="adresse-select">Adresse de livraison :</label>
+        <div class="adresse-input-group">
+          <input 
+            [value]="selectedAdresse?.nom || ''" 
+            placeholder="Cliquez pour sélectionner une adresse"
+            class="adresse-input"
+            readonly
+            (click)="showAdresseModal = true">
+        </div>
+      </div>
+
+      <!-- Adresse manuelle (fallback) -->
+      <div class="manual-address" *ngIf="!selectedAdresse">
+        <label for="manual-address">Ou saisissez votre adresse manuellement :</label>
+        <textarea 
+          [(ngModel)]="deliveryAddress" 
+          placeholder="Entrez votre adresse complète"
+          class="delivery-address"
+          rows="3">
+        </textarea>
+      </div>
+
+      <!-- Affichage de l'adresse sélectionnée -->
+      <div class="selected-address" *ngIf="selectedAdresse">
+        <h4>📍 Adresse sélectionnée :</h4>
+        <p class="address-display">{{ deliveryAddress }}</p>
+      </div>
+
+      <!-- Résumé de l'adresse -->
+      <div class="address-summary" *ngIf="hasValidAddress()">
+        <div class="summary-item">
+          <span class="summary-label">Région :</span>
+          <span class="summary-value">{{ selectedRegion?.nom || 'Non spécifiée' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Adresse :</span>
+          <span class="summary-value">{{ getFormattedAddress() }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Statut :</span>
+          <span class="summary-value valid">✅ Adresse valide</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total et commande -->
+    <div class="cart-summary">
+      <div class="summary-details">
+        <div class="summary-row">
+          <span>Nombre d'articles:</span>
+          <span>{{ itemCount }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Nombre de produits différents:</span>
+          <span>{{ cartItems.length }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Sous-total :</span>
+          <span>{{ totalPrice | customPrice}} Fcfa</span>
+        </div>
+        <div class="summary-row" *ngIf="selectedRegion">
+          <span>Frais de livraison :</span>
+          <span>
+            <span *ngIf="livraisonInfo.fraisLivraison > 0">
+              {{ livraisonInfo.fraisLivraison | customPrice }} Fcfa
+              <span class="livraison-type" *ngIf="getLivraisonType()">
+                ({{ getLivraisonType() }})
+              </span>
+            </span>
+            <span *ngIf="livraisonInfo.fraisLivraison === 0" class="no-fees">
+              Calcul en cours...
+            </span>
+          </span>
+        </div>
+        <div class="summary-row" *ngIf="getRegionSource() && selectedRegion">
+          <span>Région source :</span>
+          <span>{{ getRegionSource()?.nom }} → {{ selectedRegion.nom }}</span>
+        </div>
+      <!--   <div class="summary-row info-message" *ngIf="!selectedRegion && cartItems.length > 0">
+          <span>💡 Sélectionnez une région pour calculer les frais de livraison</span>
+        </div> -->
+        <div class="summary-row total" >
+          <span id="prix">Total à payer :</span>
+          <span class="total-price">{{ totalWithLivraison |customPrice }} Fcfa</span>
+        </div>
+      </div>
+      
+      <div class="cart-actions">
+        <button (click)="clearCart()" class="clear-cart-btn">
+          🗑️ Vider le panier
+        </button>
+      </div>    
+    </div>
+    <button 
+    (click)="proceedToCheckout()" 
+    [disabled]="loading || cartItems.length === 0 || !hasValidAddress()"
+    class="checkout-btn"
+    [style.background-color]="(loading || cartItems.length === 0 || !hasValidAddress()) ? '#ccc' : '#007bff'">
+    {{ loading ? '⏳ Création de la commande...' : 
+       (!authService.isAuthenticated() ? '🔐 Se connecter pour commander' :
+        !hasValidAddress() ? '⚠️ Adresse de livraison requise' :
+        '✅ Passer la commande') }}
+  </button>
+  
+  <!-- Indicateur d'état -->
+  <div style="margin-top: 10px; font-size: 12px; color: #666;">
+    <span *ngIf="loading">⏳ Chargement...</span>
+    <span *ngIf="cartItems.length === 0">🛒 Panier vide</span>
+    <span *ngIf="!loading && cartItems.length > 0">✅ Prêt à commander</span>
+  </div>
+  
+
+  </div>
+
+  <!-- Modal pour les notifications -->
+  <app-modal
+    [isVisible]="showModal"
+    [config]="modalConfig"
+    (onConfirm)="onModalConfirm()"
+    (onCancel)="onModalCancel()"
+    (onClose)="onModalClose()"
+  ></app-modal>
+
+  <!-- Modal pour sélection de région -->
+  <div class="modal-overlay" *ngIf="showRegionModal" (click)="closeRegionModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>📍 Sélectionner une région</h3>
+        <button class="modal-close" (click)="closeRegionModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="region-list">
+          <div 
+            *ngFor="let region of regions" 
+            class="region-item"
+            (click)="selectRegion(region)"
+          >
+            <div class="region-info">
+              <h4>{{ region.nom }}</h4>
+              <p *ngIf="region.description">{{ region.description }}</p>
+            </div>
+            <div class="region-arrow">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" *ngIf="showAdresseModal" (click)="closeAdresseModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>🏠 Sélectionner une adresse - {{ selectedRegion?.nom }}</h3>
+        <button class="modal-close" (click)="closeAdresseModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Message de chargement -->
+        <div *ngIf="loadingAdresses" class="loading-message">
+          <p>Chargement des adresses...</p>
+        </div>
+        
+        <!-- Liste des adresses -->
+        <div *ngIf="!loadingAdresses && adresses.length > 0" class="adresse-list">
+          <div 
+            *ngFor="let adresse of adresses" 
+            class="adresse-item"
+            (click)="selectAdresse(adresse)"
+          >
+            <div class="adresse-info">
+              <h4>{{ adresse.nom }}</h4>
+              <p *ngIf="adresse.description">{{ adresse.description }}</p>
+<!--               <p *ngIf="adresse.codePostal" class="code-postal">Code postal: {{ adresse.codePostal }}</p>
+ -->            </div>
+            <div class="adresse-arrow">→</div>
+          </div>
+        </div>
+        
+        <!-- Message si aucune adresse -->
+        <div *ngIf="!loadingAdresses && adresses.length === 0" class="no-adresses">
+          <p>Aucune adresse disponible pour cette région.</p>
+          <p>Vous pouvez saisir votre adresse manuellement dans le formulaire.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

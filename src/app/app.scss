@@ -1,0 +1,83 @@
+
+  // app.scss - Styles pour le composant principal
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// S'assurer que la navbar est toujours visible
+app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+// Contenu principal avec marge pour éviter que le contenu soit caché sous la navbar
+.main-content {
+  flex: 1;
+  min-height: calc(100vh - 140px); // Ajuster selon la hauteur de votre navbar/footer
+  padding-top: 0; // Pas besoin de padding-top car navbar est sticky
+}
+
+// Footer en bas de page
+app-footer {
+  margin-top: auto;
+}
+
+// Styles globaux pour éviter les conflits
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow-x: hidden; // Éviter le scroll horizontal
+}
+
+// Si vous voulez une navbar complètement fixe (pas sticky)
+// Décommentez les styles ci-dessous et commentez les styles sticky au-dessus
+/*
+app-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+.main-content {
+  flex: 1;
+  margin-top: 80px; // Ajuster selon la hauteur de votre navbar
+  min-height: calc(100vh - 160px); // Ajuster selon navbar + footer
+}
+*/
+
+// Responsive design pour mobile
+@media (max-width: 768px) {
+  .main-content {
+    min-height: calc(100vh - 120px);
+    // padding-top: 0 pour sticky, ou ajuster la margin-top pour fixed
+  }
+}
+
+// Animation smooth lors du scroll
+html {
+  scroll-behavior: smooth;
+}
+
+// Classe utilitaire si vous voulez masquer temporairement la navbar sur certaines pages
+.hide-navbar {
+  app-navbar {
+    display: none;
+  }
+  
+  .main-content {
+    margin-top: 0;
+    min-height: 100vh;
+  }
+}

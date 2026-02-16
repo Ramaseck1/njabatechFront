@@ -1,0 +1,79 @@
+<!-- product-card.component.html -->
+<div class="product-card" (keydown)="onKeydown($event)" tabindex="0">
+  <!-- Badge de réduction (optionnel) -->
+  <div *ngIf="product.discount && product.discount > 0" class="discount-badge">
+    -{{ product.discount }}%
+  </div>
+
+  <!-- Image du produit avec click pour voir les détails -->
+  <div class="product-image" (click)="viewProductDetails()">
+    <img [src]="product.image || ''" [alt]="product.nom">
+    <!-- Indicateur "En savoir plus" -->
+    <div class="details-indicator">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span>En savoir plus</span>
+    </div>
+  </div>
+
+  <!-- Section notation produit -->
+<!-- <div class="rating">
+  <div class="stars">
+    <div class="star-rating">
+      <button
+        *ngFor="let star of [1,2,3,4,5]; let i = index"
+        type="button"
+        class="star-button"
+        [disabled]="isLoading"
+        (click)="setRating(star, $event)"
+        title="Noter {{ star }} étoile(s)"
+      >★</button>
+    </div>
+  </div> -->
+
+  <!-- ⭐ Moyenne dynamique -->
+ <!--  <div *ngIf="averageRating > 0" class="average-rating">
+    Moyenne : {{ averageRating }} / 5
+  </div>
+</div> -->
+
+  <div class="rating">
+    <div class="stars"></div>
+    <span class="rating-count">{{ getStockStatus() }}</span>
+  </div>
+  
+  <!-- Messages de feedback -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Informations produit -->
+  <div class="quantite">
+    <h3 class="product-name">
+      {{ product.nom }} <span> - </span> <span>{{ product.quantite }}</span>
+    </h3>
+     
+    <div class="price-section">
+      <span class="current-price">{{ product.prix | customPrice }} Fcfa</span>
+      <span *ngIf="product.discount && product.discount > 0" class="original-price">
+        {{ (product.prix / (1 - product.discount/100)) |customPrice}} Fcfa
+      </span>
+    </div>
+  </div>
+
+  <!-- Bouton d'ajout au panier -->
+  <button 
+    class="add-to-cart-btn" 
+    [disabled]="isOutOfStock()"
+    [class.out-of-stock]="isOutOfStock()"
+    [class.low-stock]="isLowStock()"
+    (click)="addToCart($event)">
+    {{ isOutOfStock() ? 'Rupture de stock' : 'Ajouter au panier' }}
+  </button>
+</div>

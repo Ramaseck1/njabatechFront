@@ -1,0 +1,458 @@
+/* product-details.component.scss */
+
+/* ===== CONTENEUR PRINCIPAL ===== */
+.product-details-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===== HEADER ===== */
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  border-bottom: 1px solid #e9ecef;
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    }
+
+    svg {
+      transition: transform 0.3s ease;
+    }
+
+    &:hover svg {
+      transform: translateX(-3px);
+    }
+  }
+
+  .breadcrumb {
+    font-size: 14px;
+    color: #6c757d;
+
+    span:last-child {
+      color: #28a745;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ===== CONTENU PRINCIPAL ===== */
+.product-main-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  margin-bottom: 60px;
+}
+
+/* ===== SECTION IMAGES ===== */
+.product-images-section {
+  .main-image-container {
+    position: relative;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+    .main-product-image {
+      width: 100%;
+      height: 400px;
+      object-fit: contain;
+      padding: 20px;
+      background: white;
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+
+    .discount-badge {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 2;
+      box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+    }
+  }
+  .contact-btns{
+    background-color: #28a745;
+  }
+
+  .image-thumbnails {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+
+    .thumbnail {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border 0.3s ease;
+
+      &.active {
+        border-color: #28a745;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  }
+}
+
+/* ===== SECTION INFORMATIONS PRODUIT ===== */
+.product-info-section {
+  .product-header {
+    display: flex;
+    flex-direction: column;
+
+    .product-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #343a40;
+    }
+
+    .product-quantity {
+      font-size: 14px;
+      color: #6c757d;
+    }
+
+    .stock-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
+
+      &.out-of-stock {
+        color: #ff4757;
+      }
+
+      &.low-stock {
+        color: #ffa502;
+      }
+
+      &.in-stock {
+        color: #28a745;
+      }
+
+      svg {
+        stroke-width: 2;
+      }
+    }
+  }
+
+  .price-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0;
+
+    .current-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #28a745;
+    }
+
+    .original-price {
+      font-size: 18px;
+      text-decoration: line-through;
+      color: #6c757d;
+    }
+  }
+
+  .product-description,
+  .product-features {
+    margin-bottom: 20px;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    p, li {
+      font-size: 14px;
+      color: #495057;
+    }
+
+    ul {
+      list-style: disc;
+    }
+  }
+
+  .purchase-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        button {
+          width: 30px;
+          height: 30px;
+          border: none;
+          background-color: #e9ecef;
+          color: #495057;
+          font-size: 16px;
+          font-weight: 600;
+          border-radius: 5px;
+          cursor: pointer;
+          transition: background 0.3s ease;
+
+          &:hover:not(:disabled) {
+            background-color: #ced4da;
+          }
+
+          &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+          }
+        }
+
+        .quantity-display {
+          min-width: 30px;
+          text-align: center;
+        }
+      }
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      width: 50%;
+      margin-top: 10px;
+
+      button {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+      }
+
+      .add-to-cart-btn {
+        background: #28a745;
+        color: white;
+        width: 30vw;
+
+        &:disabled {
+          background: #6c757d;
+          cursor: not-allowed;
+        }
+      }
+
+      .buy-now-btn {
+        background: #ffc107;
+        color: #212529;
+
+        &:disabled {
+          background: #6c757d;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+}
+
+/* ===== SECTION GIE ===== */
+.gie-section {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 60px;
+
+  .gie-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .gie-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+
+      .gie-logo img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .gie-title h2 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .gie-title p {
+        font-size: 14px;
+        color: #6c757d;
+      }
+    }
+
+    .gie-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+
+      .gie-info {
+        flex: 1 1 300px;
+      }
+
+      .gie-stats {
+        display: flex;
+        gap: 15px;
+
+        .stat-card {
+          background: white;
+          padding: 15px;
+          border-radius: 12px;
+          text-align: center;
+          flex: 1;
+
+          .stat-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #28a745;
+          }
+
+          .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+          }
+        }
+      }
+    }
+
+    .gie-specialities {
+      .speciality-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .speciality-tag {
+          background: #20c997;
+          color: white;
+          padding: 5px 12px;
+          border-radius: 25px;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+.detail-item{
+
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+
+}
+
+/* ===== LOADING ===== */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 15px;
+
+  .loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #e9ecef;
+    border-top-color: #28a745;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== RESPONSIVITÉ ===== */
+@media (max-width: 992px) {
+  .product-main-content {
+    grid-template-columns: 1fr;
+  }
+
+  .product-info-section {
+    .purchase-controls {
+      .action-buttons {
+              margin-top: 10px;
+              width: 100%;
+
+      }
+    }
+  }
+
+  .gie-content {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+  .details-header {
+    flex-direction: column;
+    gap: 10px;
+
+    .breadcrumb {
+      text-align: center;
+    }
+  }
+
+  .product-images-section .main-image-container .main-product-image {
+    height: 300px;
+  }
+
+  .product-info-section .product-header .product-title {
+    font-size: 22px;
+  }
+}

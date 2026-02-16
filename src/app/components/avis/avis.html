@@ -1,0 +1,227 @@
+<div class="testimonials-container">
+  <!-- Notification de succès popup -->
+  <div class="success-notification" *ngIf="showSuccessNotification">
+    <div class="notification-content">
+      <div class="success-icon">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="30" cy="30" r="28" fill="#28a745" stroke="#fff" stroke-width="2"/>
+          <path d="M17 30L26 39L43 22" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Merci pour votre avis !</h3>
+      <p>Votre avis a été publié avec succès</p>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div class="loader-overlay" *ngIf="isLoading">
+    <div class="loader"></div>
+  </div>
+
+  <!-- Message d'erreur global -->
+  <div class="alert alert-error" *ngIf="errorMessage && !showReviewModal">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Avis clients vérifiés -->
+  <div class="verified-badge">
+    <h2 class="icon">✓</h2>
+    Avis clients 
+  </div>
+
+  <!-- Titre principal -->
+  <h2 class="main-title">Ce que disent nos clients</h2>
+
+  <!-- Rating et nombre de clients -->
+  <div class="rating-section">
+    <div class="rating-display">
+      <span class="rating-number">{{ averageRating }}</span>
+      <div class="stars-container">
+        <span 
+          *ngFor="let star of getStars(5)" 
+          class="star"
+          [class.filled]="star === 1">
+          ★
+        </span>
+      </div>
+      <span class="rating-label">Note moyenne</span>
+    </div>
+  </div>
+
+  <div class="trait"></div>
+  
+  <!-- Message si aucun avis -->
+  <div class="no-reviews" *ngIf="testimonials.length === 0 && !isLoading">
+    <p>Aucun avis disponible pour le moment. Soyez le premier à partager votre expérience !</p>
+  </div>
+
+  <!-- Témoignage principal avec animation -->
+  <div class="testimonial-section" 
+       *ngIf="testimonials.length > 0"
+       (touchstart)="onTouchStart($event)"
+       (touchend)="onTouchEnd($event)">
+    
+    <button 
+      class="nav-button nav-button-left" 
+      (click)="previousTestimonial()"
+      [disabled]="testimonials.length <= 1 || isAnimating"
+      aria-label="Témoignage précédent">
+      ‹
+    </button>
+
+    <div class="testimonial-wrapper">
+      <div class="testimonial-content"
+           [class.slide-out-left]="isAnimating && animationDirection === 'left'"
+           [class.slide-out-right]="isAnimating && animationDirection === 'right'"
+           [class.slide-in]="!isAnimating">
+        
+        <div class="testimonial-stars">
+          <span 
+            *ngFor="let star of getStars(currentTestimonial.rating); let i = index" 
+            class="star"
+            [class.filled]="star === 1"
+            [style.animation-delay]="i * 0.1 + 's'">
+            ★
+          </span>
+        </div>
+        
+        <blockquote class="testimonial-text">
+          "{{ currentTestimonial.text }}"
+        </blockquote>
+        
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <span class="avatar-icon">👤</span>
+          </div>
+          <div class="author-info">
+            <div class="author-name">{{ currentTestimonial.author }}</div>
+            <div class="author-date">{{ formatDate(currentTestimonial.date) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button 
+      class="nav-button nav-button-right" 
+      (click)="nextTestimonial()"
+      [disabled]="testimonials.length <= 1 || isAnimating"
+      aria-label="Témoignage suivant">
+      ›
+    </button>
+  </div>
+
+  <!-- Indicateurs de pagination avec animation -->
+  <div class="pagination-indicators" *ngIf="testimonials.length > 1">
+    <button
+      *ngFor="let testimonial of testimonials; let i = index"
+      class="indicator"
+      [class.active]="i === currentTestimonialIndex"
+      (click)="selectTestimonial(i)"
+      [attr.aria-label]="'Aller au témoignage ' + (i + 1)">
+    </button>
+  </div>
+
+  <!-- Section de partage d'expérience -->
+  <div class="share-section">
+    <h3 class="share-title">Partagez votre expérience</h3>
+    <p class="share-description">
+      Votre avis nous aide à améliorer notre service et guide d'autres clients dans leurs choix.
+    </p>
+    <button class="share-button" (click)="openReviewModal()">
+      <span class="button-icon">✏️</span>
+      <span>Laisser un avis</span>
+    </button>
+  </div>
+</div>
+
+<!-- Modal de connexion requise -->
+<div class="modal-overlay" *ngIf="showLoginModal" (click)="closeLoginModal()">
+  <div class="login-modal-content" (click)="$event.stopPropagation()">
+    <div class="login-modal-icon">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2">
+        <path d="M12 2a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5a5 5 0 0 1-5-5v0a5 5 0 0 1 5-5"/>
+        <path d="M3 22s1-3 9-3s9 3 9 3"/>
+      </svg>
+    </div>
+    
+    <h3 class="login-modal-title">Connexion requise</h3>
+    <p class="login-modal-message">
+      Vous devez être connecté pour laisser un avis sur notre plateforme.
+    </p>
+    
+    <div class="login-modal-actions">
+      <button class="login-modal-cancel" (click)="closeLoginModal()">
+        Annuler
+      </button>
+      <button class="login-modal-confirm" (click)="goToLogin()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        Se connecter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de formulaire d'avis -->
+<div class="modal-overlay" *ngIf="showReviewModal" (click)="closeReviewModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Donnez votre avis</h3>
+      <button class="close-button" (click)="closeReviewModal()">×</button>
+    </div>
+    
+    <!-- Messages dans le modal -->
+    <div class="alert alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <form class="review-form" (ngSubmit)="submitReview()">
+      <div class="form-group">
+        <label>Votre note *</label>
+        <div class="star-rating">
+          <button
+            *ngFor="let star of [1,2,3,4,5]"
+            type="button"
+            class="star-button"
+            [class.selected]="newReview.rating >= star"
+            (click)="setRating(star)"
+            [disabled]="isLoading"
+          >★</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="reviewComment">Votre commentaire *</label>
+        <textarea 
+          id="reviewComment"
+          [(ngModel)]="newReview.comment"
+          name="comment"
+          placeholder="Partagez votre expérience avec notre service..."
+          rows="4"
+          required
+          [disabled]="isLoading"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="button" 
+          class="cancel-button" 
+          (click)="closeReviewModal()"
+          [disabled]="isLoading">
+          Annuler
+        </button>
+        <button 
+          type="submit" 
+          class="submit-button"
+          [disabled]="!isFormValid() || isLoading">
+          <span *ngIf="!isLoading">Publier mon avis</span>
+          <span *ngIf="isLoading">Envoi en cours...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

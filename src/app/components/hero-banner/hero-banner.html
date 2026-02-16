@@ -1,0 +1,39 @@
+<!-- hero-banner.html -->
+<section class="hero" [style.background-image]="'url(' + currentBackgroundImage + ')'">
+    <div class="hero-content">
+      <h1>Faites vos courses facilement</h1>
+      <p>Commandez vos produits alimentaires préférés et faites-vous livrer rapidement.</p>
+      <button class="btn" (click)="goCommande()">
+        Commander ici
+      </button>
+    </div>
+    
+    <div class="hero-image">
+      <!-- Espace pour contenu additionnel si nécessaire -->
+    </div>
+  
+    <!-- Contrôles du slider -->
+    <div class="slider-controls">
+      <!-- Boutons précédent/suivant -->
+     <!--  <button class="slider-btn prev" (click)="previousImage()" aria-label="Image précédente">
+        &#8249;
+      </button>
+      <button class="slider-btn next" (click)="nextImage()" aria-label="Image suivante">
+        &#8250;
+      </button> -->
+  
+      <!-- Indicateurs de position -->
+      <div class="slider-indicators">
+        <button 
+          *ngFor="let image of backgroundImages; let i = index" 
+          class="indicator"
+          [class.active]="i === currentImageIndex"
+          (click)="goToImage(i)"
+          [attr.aria-label]="'Aller à l\'image ' + (i + 1)">
+        </button>
+      </div>
+    </div>
+  
+    <!-- Overlay pour améliorer la lisibilité du texte -->
+    <div class="hero-overlay"></div>
+  </section>

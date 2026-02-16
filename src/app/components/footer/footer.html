@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Footer E-commerce Simple</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f8f9fa;
+      padding: 2rem 0;
+    }
+
+    .footer {
+      background-color: #232f3e;
+      color: #ffffff;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 1rem 1rem;
+    }
+
+    .footer-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 3rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Section À propos */
+    .footer-section h3 {
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .footer-section p {
+      color: #cccccc;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-section ul {
+      list-style: none;
+    }
+
+    .footer-section ul li {
+      margin-bottom: 0.7rem;
+    }
+
+    .footer-section ul li a {
+      color: #cccccc;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-section ul li a:hover {
+      color: #ff9900;
+    }
+
+    /* Section réseaux sociaux */
+    .social-section {
+      margin-top: 1.5rem;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 5rem;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #3a4553;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .social-link:hover {
+      background: #ff9900;
+      transform: translateY(-2px);
+    }
+
+    .social-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 3px;
+      margin-top: 50px;
+    }
+
+    /* Section contact */
+    .contact-info {
+      background: #2a3441;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    .contact-info h4 {
+      color: #ff9900;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+      color: #cccccc;
+      font-size: 0.9rem;
+    }
+
+    .contact-icon {
+      width: 18px;
+      text-align: center;
+    }
+
+    /* Newsletter */
+    .newsletter {
+      background: #1a252f;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .newsletter h3 {
+      color: #ff9900;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .newsletter p {
+      color: #cccccc;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      padding: 0.8rem;
+      border: 1px solid #3a4553;
+      border-radius: 4px;
+      background: #2a3441;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .newsletter-input:focus {
+      outline: none;
+      border-color: #ff9900;
+    }
+
+    .newsletter-input::placeholder {
+      color: #888;
+    }
+
+    .newsletter-btn {
+      padding: 0.8rem 1.5rem;
+      background: #ff9900;
+      color: #000000;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .newsletter-btn:hover {
+      background: #e88900;
+    }
+
+    /* Footer bottom */
+    .footer-bottom {
+      border-top: 1px solid #3a4553;
+      padding-top: 1.5rem;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      text-align: center;
+
+    }
+
+    .footer-bottom p {
+      color: #888;
+      font-size: 0.85rem;
+
+    }
+
+    .payment-methods {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .payment-methods span {
+      color: #cccccc;
+      font-size: 0.85rem;
+      margin-right: 0.5rem;
+    }
+
+    .payment-icon {
+      width: 35px;
+      height: 22px;
+      background: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.7rem;
+      color: #333;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+
+      .social-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 3px;
+        margin-top: 30px;
+        margin-bottom: 20px;
+
+      }
+
+      .social-links {
+        display: flex;
+        gap: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .footer-main {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .footer-content {
+        padding: 2rem 1rem 1rem;
+      }
+
+      .newsletter-form {
+        flex-direction: column;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .payment-methods {
+        justify-content: center;
+      }
+
+      .social-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 3px;
+        margin-top: 30px;
+        margin-bottom: 20px;
+
+      }
+
+      .social-links {
+        display: flex;
+        gap: 2rem;
+      }
+
+    }
+
+    @media (max-width: 480px) {
+      .social-links {
+        justify-content: center;
+      }
+
+      .contact-info {
+        padding: 1rem;
+      }
+
+      .newsletter {
+        padding: 1.5rem;
+      }
+
+      .social-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 3px;
+        margin-top: 30px;
+        margin-bottom: 20px;
+      }
+
+      .social-links {
+        display: flex;
+        gap: 2rem;
+        margin-left: -200px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-main">
+        <!-- Section À propos -->
+        <div class="footer-section">
+          <h3>Boutique E-commerce</h3>
+          <p>
+            Découvrez notre large sélection de produits de qualité à prix compétitifs.
+          </p>
+
+          <div class="social-section">
+            <h3>Nos Partenaires</h3>
+            <div class="social-links">
+              <a href="#" class="social-link" title="Twitter">
+                <img
+                  src="https://res.cloudinary.com/dtpvh5zrk/image/upload/v1756947699/produits/ebey8188cydulp74o7qj.jpg"
+                  alt="Twitter" class="social-img">
+              </a>
+              <a href="#" class="social-link" title="Facebook">
+                <img
+                  src="https://res.cloudinary.com/dtpvh5zrk/image/upload/v1756947580/produits/no9vxrqlerfmq8drl64b.jpg"
+                  alt="Facebook" class="social-img">
+              </a>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Liens utiles -->
+        <div class="footer-section">
+          <h3>Liens utiles</h3>
+          <ul>
+            <li><a href="#">Accueil</a></li>
+            <li><a href="#">Nos produits</a></li>
+            <!--  <li><a href="#">Promotions</a></li>
+                        <li><a href="#">Nouveautés</a></li>
+                        <li><a href="#">Meilleures ventes</a></li>
+                        <li><a href="#">À propos</a></li> -->
+          </ul>
+        </div>
+
+        <!-- Section Service client -->
+        <div class="footer-section">
+          <h3>Service client</h3>
+          <ul>
+            <li><a href="#">Centre d'aide</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Livraison</a></li>
+            <!--   <li><a href="#">Retours</a></li>
+                        <li><a href="#">Garanties</a></li>
+                        <li><a href="#">FAQ</a></li> -->
+          </ul>
+
+         
+        </div>
+
+        <!-- Section Newsletter -->
+     <div class="footer-section">
+  <div class="newsletter">
+  
+       <div class="contact-info">
+            <h4>Contactez-nous</h4>
+            <div class="contact-item">
+              <span class="contact-icon">📞</span>
+              <span>+221 784953056</span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon">📧</span>
+              <span>Njabatech&#64;gmail.com</span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-icon">📍</span>
+              <span>Saint-Louis Sor Ndiolofféne</span>
+            </div>
+    </div>
+    
+    <!-- Bouton alternatif si mailto ne fonctionne pas -->
+    
+  </div>
+</div>
+      </div>
+
+      <!-- Footer bottom -->
+      <div class="footer-bottom">
+        <div>
+          <p>&copy; 2025 Boutique E-commerce. Tous droits réservés.</p>
+          <!--   <p style="margin-top: 0.5rem;">
+                        <a href="#" style="color: #888; margin-right: 1rem;">Mentions légales</a>
+                        <a href="#" style="color: #888; margin-right: 1rem;">Politique de confidentialité</a>
+                    </p> -->
+        </div>
+
+        <!--                 <div class="payment-methods">
+                    <span>Paiements acceptés:</span>
+                    <div class="payment-icon">wave</div>
+                    <div class="payment-icon">Orange Money</div>
+                    <div class="payment-icon">AMEX</div>
+                    <div class="payment-icon">PP</div>
+                </div> -->
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function subscribeNewsletter() {
+      const email = document.getElementById('newsletterEmail').value;
+
+      if (!email) {
+        alert('Veuillez entrer votre adresse email');
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        alert('Veuillez entrer une adresse email valide');
+        return;
+      }
+
+      // Simulation d'inscription
+      alert('Merci ! Vous êtes maintenant inscrit à notre newsletter.');
+      document.getElementById('newsletterEmail').value = '';
+    }
+
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+  </script>
+</body>
+
+</html>

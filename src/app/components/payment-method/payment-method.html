@@ -1,0 +1,201 @@
+<div class="payment-container">
+    <header class="payment-header">
+      <h1>Méthode de paiement</h1>
+    </header>
+  
+    <div class="payment-content">
+      <!-- Section Options de livraison (commentée pour l'instant) -->
+      <!-- <div class="delivery-section">
+        <h2>Options de livraison</h2>
+        <div class="delivery-options">
+          <div *ngFor="let option of deliveryOptions" 
+               class="delivery-option"
+               [class.selected]="selectedDeliveryOption === option.id">
+            <label class="delivery-label">
+              <input 
+                type="radio" 
+                name="delivery" 
+                [value]="option.id"
+                [(ngModel)]="selectedDeliveryOption"
+                (change)="onDeliveryOptionChange(option.id)">
+              <div class="delivery-info">
+                <div class="delivery-name">{{ option.name }}</div>
+                <div class="delivery-description">{{ option.description }}</div>
+                <div class="delivery-time">{{ option.estimatedTime }}</div>
+              </div>
+              <div class="delivery-price">
+                <span *ngIf="option.price > 0">{{ option.price | customPrice}} Fcfa</span>
+                <span *ngIf="option.price === 0">Gratuit</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div> -->
+  
+      <!-- Section Méthodes de paiement -->
+      <div class="payment-methods-section">
+        <h2>Méthodes de paiement</h2>
+        <div class="payment-methods">
+          <div *ngFor="let method of paymentMethods" 
+               class="payment-method"
+               [class.selected]="selectedPaymentMethod === method.id">
+            <label class="payment-label">
+              <input 
+                type="radio" 
+                name="payment" 
+                [value]="method.id"
+                [(ngModel)]="selectedPaymentMethod"
+                (change)="onPaymentMethodChange(method.id)">
+              <div class="payment-info">
+                <div class="payment-icon">{{ method.icon }}</div>
+                <div class="payment-details">
+                  <div class="payment-name">{{ method.name }}</div>
+                  <div class="payment-description">{{ method.description }}</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Résumé de la commande -->
+      <div class="order-summary">
+        <h3>Résumé de la commande</h3>
+        <div class="summary-line">
+          <span>Sous-total:</span>
+          <span>{{ cartTotal | customPrice}} Fcfa</span>
+        </div>
+        <div class="summary-line" *ngIf="deliveryPrice > 0">
+          <span>Frais de livraison:</span>
+          <span>{{ deliveryPrice | customPrice}} Fcfa</span>
+        </div>
+        <div class="summary-line total">
+          <span>Total à payer:</span>
+          <span>{{ totalWithDelivery | customPrice}} Fcfa</span>
+        </div>
+      </div>
+  
+      <!-- Message d'erreur -->
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Bouton de finalisation -->
+      <button 
+        class="finalize-btn"
+        [disabled]="!canProceed() || loading"
+        (click)="finalizeOrder()">
+        {{ loading ? '⏳ Traitement en cours...' : 'Finaliser la commande' }}
+      </button>
+    </div>
+  
+    <!-- Popup paiement en ligne -->
+    <div class="popup-overlay" *ngIf="showOnlinePaymentPopup" (click)="closeOnlinePaymentPopup()">
+      <div class="popup-content" (click)="$event.stopPropagation()">
+        <div class="popup-header">
+          <h3>Choisissez votre méthode de paiement</h3>
+          <button class="close-btn" (click)="closeOnlinePaymentPopup()">×</button>
+        </div>
+        
+        <div class="payment-providers">
+          <div *ngFor="let provider of onlinePaymentProviders" 
+               class="provider-option"
+               [class.disabled]="provider.disabled"
+               (click)="selectOnlineProvider(provider.id)">
+            <div class="provider-logo">
+              <img [src]="provider.logo" [alt]="provider.name" class="provider-img">
+            </div>
+            <div class="provider-info">
+              <div class="provider-name">{{ provider.name }}</div>
+              <div class="provider-status" *ngIf="provider.disabled">
+                Service temporairement indisponible
+              </div>
+            </div>
+            <div class="unavailable-overlay" *ngIf="provider.disabled">
+              <span></span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="popup-footer">
+          <button class="cancel-btn" (click)="closeOnlinePaymentPopup()">Annuler</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup Service Indisponible -->
+    <div class="popup-overlay" *ngIf="showServiceUnavailablePopup" (click)="closeServiceUnavailablePopup()">
+      <div class="popup-content unavailable-popup" (click)="$event.stopPropagation()">
+        <div class="popup-header">
+          <h3>Service temporairement indisponible</h3>
+          <button class="close-btn" (click)="closeServiceUnavailablePopup()">×</button>
+        </div>
+        
+        <div class="unavailable-content">
+          <div class="unavailable-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          
+          <h4>Désolé, ce service n'est pas disponible pour le moment</h4>
+          <p>
+            Les paiements via Wave et Orange Money sont temporairement suspendus pour maintenance.
+            Veuillez essayer plus tard ou choisir le paiement à la livraison.
+          </p>
+          
+          <div class="alternative-suggestion">
+            <strong>Alternative disponible :</strong>
+            <span>Paiement à la livraison (en espèces)</span>
+          </div>
+        </div>
+        
+        <div class="popup-footer">
+          <button class="primary-btn" (click)="closeServiceUnavailablePopup()">
+            Compris
+          </button>
+          <button class="secondary-btn" (click)="closeServiceUnavailablePopup(); selectedPaymentMethod = 'cash'">
+            Choisir paiement à la livraison
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de succès -->
+    <div class="popup-overlay success-overlay" *ngIf="showSuccessPopup" (click)="closeSuccessPopup()">
+      <div class="popup-content success-popup" (click)="$event.stopPropagation()">
+        <div class="success-content">
+          <div class="success-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22,4 12,14.01 9,11.01"></polyline>
+            </svg>
+          </div>
+          
+          <h2>Paiement effectué avec succès !</h2>
+          <p>Votre commande a été traitée avec succès. Vous recevrez une confirmation par e-mail.</p>
+          
+          <div class="order-details">
+            <div class="detail-item">
+              <span class="label">Méthode de paiement:</span>
+              <span class="value">{{ getPaymentProviderName() }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Livraison:</span>
+              <span class="value">Livraison standard (30-45 min)</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Total payé:</span>
+              <span class="value">{{ totalWithDelivery | customPrice}} Fcfa</span>
+            </div>
+          </div>
+          
+          <button class="success-btn" (click)="closeSuccessPopup()" >
+            Continuer
+          </button>
+        </div>
+      </div>
+    </div>
+</div>

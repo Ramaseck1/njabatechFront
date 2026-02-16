@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Régions et Adresses</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success { border-color: #28a745; background-color: #d4edda; }
+        .error { border-color: #dc3545; background-color: #f8d7da; }
+        .loading { border-color: #ffc107; background-color: #fff3cd; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test API - Régions et Adresses</h1>
+    
+    <div class="test-section">
+        <h2>📍 Test des Régions</h2>
+        <button class="test-button" onclick="testRegions()">Tester GET /regions</button>
+        <div id="regions-result" class="result">Cliquez sur le bouton pour tester...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🏠 Test des Adresses</h2>
+        <button class="test-button" onclick="testAdresses()">Tester GET /adresses</button>
+        <div id="adresses-result" class="result">Cliquez sur le bouton pour tester...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🗺️ Test des Adresses par Région</h2>
+        <button class="test-button" onclick="testAdressesByRegion()">Tester GET /adresses/region/:id</button>
+        <div id="adresses-region-result" class="result">Cliquez sur le bouton pour tester...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🏗️ Test de la Structure API</h2>
+        <button class="test-button" onclick="testApiStructure()">Tester GET / (racine)</button>
+        <div id="api-structure-result" class="result">Cliquez sur le bouton pour tester...</div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://backendv1-6.onrender.com/api';
+
+        function showResult(elementId, content, type = 'default') {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.className = `result ${type}`;
+        }
+
+        function showLoading(elementId) {
+            showResult(elementId, '⏳ Chargement en cours...', 'loading');
+        }
+
+        async function testRegions() {
+            showLoading('regions-result');
+            try {
+                const response = await fetch(`${API_BASE}/regions`);
+                const data = await response.json();
+                
+                const result = `✅ Statut: ${response.status}\n📊 Réponse: ${JSON.stringify(data, null, 2)}`;
+                showResult('regions-result', result, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('regions-result', `❌ Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAdresses() {
+            showLoading('adresses-result');
+            try {
+                const response = await fetch(`${API_BASE}/adresses`);
+                const data = await response.json();
+                
+                const result = `✅ Statut: ${response.status}\n📊 Réponse: ${JSON.stringify(data, null, 2)}`;
+                showResult('adresses-result', result, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('adresses-result', `❌ Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAdressesByRegion() {
+            showLoading('adresses-region-result');
+            try {
+                // D'abord récupérer les régions
+                const regionsResponse = await fetch(`${API_BASE}/regions`);
+                const regionsData = await regionsResponse.json();
+                
+                if (regionsData.success && regionsData.data && regionsData.data.length > 0) {
+                    const firstRegionId = regionsData.data[0].id;
+                    const response = await fetch(`${API_BASE}/adresses/region/${firstRegionId}`);
+                    const data = await response.json();
+                    
+                    const result = `🔍 Région testée: ${firstRegionId}\n✅ Statut: ${response.status}\n📊 Réponse: ${JSON.stringify(data, null, 2)}`;
+                    showResult('adresses-region-result', result, response.ok ? 'success' : 'error');
+                } else {
+                    showResult('adresses-region-result', '⚠️ Aucune région disponible pour tester les adresses', 'error');
+                }
+            } catch (error) {
+                showResult('adresses-region-result', `❌ Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        async function testApiStructure() {
+            showLoading('api-structure-result');
+            try {
+                const response = await fetch(`${API_BASE}`);
+                const data = await response.text();
+                
+                const result = `✅ Statut: ${response.status}\n📊 Réponse: ${data.substring(0, 500)}...`;
+                showResult('api-structure-result', result, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('api-structure-result', `❌ Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        // Test automatique au chargement
+        window.onload = function() {
+            console.log('🚀 Page de test chargée. Utilisez les boutons pour tester l\'API.');
+        };
+    </script>
+</body>
+</html> 
+ 

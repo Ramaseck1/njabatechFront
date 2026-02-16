@@ -1,0 +1,33 @@
+<section class="categories">
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Chargement des catégories...</p>
+  </div>
+
+  <!-- État d'erreur -->
+  <div *ngIf="error && !loading" class="error-state">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Liste des catégories -->
+  <div *ngIf="!loading && !error" class="categories-grid">
+    <div class="category" *ngFor="let cat of categories" (click)="onCategoryClick(cat)">
+      <!-- Conteneur fixe pour l'image -->
+      <div class="image-container">
+        <img [src]="cat.image || 'https://via.placeholder.com/50x50'" [alt]="cat.nom">
+      </div>
+      
+      <!-- Conteneur flexible pour le texte -->
+      <div class="text-container">
+        <p>{{ cat.nom }}</p>
+      
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide -->
+  <div *ngIf="!loading && !error && categories.length === 0" class="empty-state">
+    <p>Aucune catégorie disponible</p>
+  </div>
+</section>

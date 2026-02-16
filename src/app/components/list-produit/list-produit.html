@@ -1,0 +1,114 @@
+<section class="product-list">
+  <div class="product-list-container">
+    
+    <!-- En-tête avec filtres -->
+    <div class="product-list-header">
+      <div class="header-content">
+        <h2>{{ isHomePage ? 'Nouveaux Produits' : 'Nos Produits' }}</h2>
+        
+        <!-- Filtres -->
+        <div class="filters-section">
+      
+        </div>
+
+          
+      </div>
+    </div>
+
+    <!-- État de chargement -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+<!--       <p *ngIf="selectedCategory">Filtrage des produits...</p>
+ -->      <p *ngIf="!selectedCategory">Chargement des produits...</p>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="error-state">
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadProducts()">Réessayer</button>
+    </div>
+
+    <!-- Grille de produits -->
+    <div *ngIf="!loading && !error" class="product-content">
+      <div *ngIf="products.length === 0" class="no-products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M9 12l2 2 4-4"></path>
+          <path d="M21 12c-1 0-2-1-2-2s1-2 2-2 2 1 2 2-1 2-2 2z"></path>
+          <path d="M3 12c1 0 2-1 2-2s-1-2-2-2-2 1-2 2 1 2 2 2z"></path>
+          <path d="M12 3c0 1-1 2-2 2s-2-1-2-2 1-2 2-2 2 1 2 2z"></path>
+          <path d="M12 21c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z"></path>
+        </svg>
+        <h3>Aucun produit trouvé</h3>
+        <p *ngIf="selectedCategory || searchTerm">
+          Aucun produit ne correspond à vos critères de recherche.
+          <span *ngIf="selectedCategoryName">Aucun produit trouvé dans la catégorie "{{ selectedCategoryName }}".</span>
+        </p>
+        <p *ngIf="!selectedCategory && !searchTerm">
+          Aucun produit disponible pour le moment.
+        </p>
+        <button *ngIf="selectedCategory || searchTerm" class="clear-filters-btn" (click)="clearFilters()">
+          Effacer les filtres
+        </button>
+      </div>
+
+      <div *ngIf="products.length > 0" class="product-grid">
+        <app-product-card 
+          *ngFor="let product of products" 
+          [product]="product">
+        </app-product-card>
+      </div>
+
+      <!-- Bouton "Voir plus" pour la page home -->
+      <div *ngIf="isHomePage && allProducts.length > 10" class="view-more-section">
+        <button class="view-more-btn" (click)="viewAllProducts()">
+          Voir tous les produits ({{ allProducts.length }})
+        </button>
+      </div>
+
+      <!-- Test de debug -->
+    
+
+      <!-- Pagination pour la page listproduit -->
+      <div *ngIf="totalItems > 0" class="pagination-section">
+       <!--   <div class="pagination-info">
+          <span>Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} à {{ Math.min(currentPage * itemsPerPage, totalItems) }} sur {{ totalItems }} produits</span>
+        </div> -->
+        <div class="pagination-controls" *ngIf="totalPages > 1">
+          <!-- Bouton précédent -->
+          <button 
+            class="pagination-btn prev-btn"
+            [disabled]="currentPage === 1"
+            (click)="previousPage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+            Précédent
+          </button>
+
+          <!-- Numéros de page -->
+          <div class="page-numbers">
+            <button 
+              *ngFor="let page of getPageNumbers()"
+              class="page-btn"
+              [class.active]="page === currentPage"
+              (click)="goToPage(page)">
+              {{ page }}
+            </button>
+          </div>
+
+          <!-- Bouton suivant -->
+          <button 
+            class="pagination-btn next-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="nextPage()">
+            Suivant
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 18l6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

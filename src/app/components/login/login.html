@@ -1,0 +1,73 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2 class="login-title">Connexion</h2>
+    
+    <!-- Message d'erreur en haut du formulaire -->
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+    
+    <form (ngSubmit)="onLogin()" class="login-form">
+      <div class="form-group">
+        <label for="email">Email ou Numéro de Téléphone *</label>
+        <input 
+          type="text" 
+          id="email"  
+          name="email" 
+          [(ngModel)]="loginData.identifiant"
+          required
+          class="form-input"
+          placeholder="Entrez votre email ou numéro"
+          [disabled]="loading">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de Passe *</label>
+        <div class="password-container">
+          <input 
+            [type]="showPassword ? 'text' : 'password'"
+            id="password" 
+            name="password" 
+            [(ngModel)]="loginData.password"
+            required
+            class="form-input password-input"
+            placeholder="Entrez votre mot de passe"
+            [disabled]="loading">
+          
+          <button 
+            type="button"
+            class="password-toggle-btn"
+            (click)="togglePasswordVisibility()"
+            [disabled]="loading"
+            title="{{ showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe' }}">
+            <span class="eye-icon">{{ showPassword ? '🙈' : '👁️' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            [(ngModel)]="rememberMe"
+            name="rememberMe"
+            [disabled]="loading">
+          Se souvenir de moi
+        </label>
+      </div>
+
+      <button type="submit" class="login-btn" [disabled]="loading">
+        {{ loading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+      
+      <div class="forgot-password">
+        <p> Pas encore de compte ? <span> <a href="/register" (click)="navigateToRegister()" class="forgot-link">
+           Créer un compte
+        </a></span></p>
+       
+      </div>
+      
+    
+    </form>
+  </div>
+</div>

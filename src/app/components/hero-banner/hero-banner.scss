@@ -1,0 +1,212 @@
+.hero {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 60vh;
+    padding: 2rem;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    flex-direction: row;
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+  
+    // Overlay pour améliorer la lisibilité
+    &::before {
+      content: '';
+      position: absolutebtn;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1;
+    }
+  
+    .hero-content {
+      flex: 1;
+      position: relative;
+      z-index: 2;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+      padding: 1rem;
+      max-width: 100%;
+      box-sizing: border-box;
+  
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        font-weight: bold;
+        word-wrap: break-word;
+  
+        @media (max-width: 768px) {
+          font-size: 2rem;
+        }
+
+        @media (max-width: 480px) {
+          font-size: 1.5rem;
+        }
+      }
+  
+      p {
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        word-wrap: break-word;
+  
+        @media (max-width: 768px) {
+          font-size: 1rem;
+        }
+
+        @media (max-width: 480px) {
+          font-size: 0.9rem;
+        }
+      }
+  
+      .btn {
+        padding: 0.75rem 1.5rem;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 5px;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        position: absolute;
+        left: 100%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        width: 30%;
+        height: 30%;
+        max-width: 200px;
+        white-space: nowrap;
+  
+        &:hover {
+          background-color: #218838;
+          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+  
+        @media (max-width: 768px) {
+          position: static;
+          transform: none;
+          width: auto;
+          height: auto;
+          margin-top: 1rem;
+          max-width: none;
+        }
+      }
+    }
+  
+    .hero-image {
+      flex: 1;
+      position: relative;
+      z-index: 2;
+  
+      @media (max-width: 768px) {
+        display: none;
+      }
+    }
+  
+    .slider-controls {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      pointer-events: none;
+  
+      .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.8);
+        border: none;
+        font-size: 2rem;
+        padding: 10px 15px;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+        pointer-events: auto;
+        color: #333;
+  
+        &:hover {
+          background: rgba(255, 255, 255, 0.95);
+          transform: translateY(-50%) scale(1.1);
+        }
+  
+        &.prev {
+          left: 20px;
+        }
+  
+        &.next {
+          right: 20px;
+        }
+  
+        @media (max-width: 768px) {
+          font-size: 1.5rem;
+          padding: 8px 12px;
+  
+          &.prev {
+            left: 10px;
+          }
+  
+          &.next {
+            right: 10px;
+          }
+        }
+  
+        @media (max-width: 480px) {
+          font-size: 1.2rem;
+          padding: 5px 8px;
+        }
+      }
+  
+      .slider-indicators {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        pointer-events: auto;
+  
+        .indicator {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          border: 2px solid white;
+          background: transparent;
+          cursor: pointer;
+          transition: all 0.3s ease;
+  
+          &.active {
+            background: white;
+          }
+  
+          &:hover {
+            transform: scale(1.2);
+          }
+        }
+      }
+    }
+
+    // Media queries pour la responsivité
+    @media (max-width: 768px) {
+      min-height: 50vh;
+      padding: 1rem;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      min-height: 40vh;
+      padding: 0.5rem;
+    }
+  }
+  

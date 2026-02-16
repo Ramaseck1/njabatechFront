@@ -1,0 +1,262 @@
+<div class="register-container">
+  <div class="register-form-container">
+    <h2>Inscription</h2>
+    
+    <!-- Section d'affichage des erreurs en haut -->
+   <!--  <div class="validation-errors-container" *ngIf="hasValidationErrors() && registerForm.touched">
+      <div class="validation-errors-header">
+        <h3>⚠️ Veuillez corriger les erreurs suivantes :</h3>
+      </div>
+      <ul class="validation-errors-list">
+        <li *ngFor="let error of getAllValidationErrors()" class="validation-error-item">
+          {{ error }}
+        </li>
+      </ul>
+    </div> -->
+
+    <!-- Message d'erreur général du serveur -->
+    <div class="server-error-container" *ngIf="errorMessage">
+      <div class="server-error">
+        <strong>❌ Erreur :</strong> {{ errorMessage }}
+      </div>
+    </div>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="prenom">Prénom</label>
+          <input
+            type="text"
+            id="prenom"
+            formControlName="prenom"
+            class="form-control"
+            [class.error]="registerForm.get('prenom')?.invalid && registerForm.get('prenom')?.touched"
+            placeholder="Entrez votre prénom"
+          />
+          <div class="error-message" *ngIf="getErrorMessage('prenom')">
+            {{ getErrorMessage('prenom') }}
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="nom">Nom</label>
+          <input
+            type="text"
+            id="nom"
+            formControlName="nom"
+            class="form-control"
+            [class.error]="registerForm.get('nom')?.invalid && registerForm.get('nom')?.touched"
+            placeholder="Entrez votre nom"
+          />
+          <div class="error-message" *ngIf="getErrorMessage('nom')">
+            {{ getErrorMessage('nom') }}
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [class.error]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+            placeholder="adresse.email@email.com"
+          />
+          <div class="error-message" *ngIf="getErrorMessage('email')">
+            {{ getErrorMessage('email') }}
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="countryCode">Pays</label>
+          <div class="country-selector">
+            <button 
+              type="button" 
+              class="country-selector-btn"
+              (click)="toggleCountryDropdown()"
+              [class.active]="showCountryDropdown"
+            >
+              <span class="country-flag">{{ selectedCountry.flag }}</span>
+              <span class="country-name">{{ selectedCountry.name }}</span>
+              <span class="country-code">{{ selectedCountry.phoneCode }}</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            
+            <div class="country-dropdown" *ngIf="showCountryDropdown">
+              <div class="country-search">
+                <input 
+                  type="text" 
+                  placeholder="Rechercher un pays..."
+                  [(ngModel)]="searchQuery"
+                  (input)="searchCountries()"
+                  class="country-search-input"
+                />
+              </div>
+              <div class="country-list">
+                <div 
+                  *ngFor="let country of countries" 
+                  class="country-option"
+                  (click)="selectCountry(country)"
+                >
+                  <span class="country-flag">{{ country.flag }}</span>
+                  <span class="country-name">{{ country.name }}</span>
+                  <span class="country-code">{{ country.phoneCode }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telephone">Téléphone</label>
+          <div class="phone-input-container">
+            <span class="phone-prefix">{{ selectedCountry.phoneCode }}</span>
+            <input
+              type="tel"
+              id="telephone"
+              formControlName="telephone"
+              class="form-control phone-input"
+              [class.error]="registerForm.get('telephone')?.invalid && registerForm.get('telephone')?.touched"
+              [placeholder]="selectedCountry.format || 'Numéro de téléphone'"
+            />
+          </div>
+          <div class="error-message" *ngIf="getErrorMessage('telephone')">
+            {{ getErrorMessage('telephone') }}
+          </div>
+          <div class="phone-preview" *ngIf="registerForm.get('telephone')?.value">
+            <small>Format: {{ getFullPhoneNumber() }}</small>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="adresse">Adresse</label>
+          <textarea
+            id="adresse"
+            formControlName="adresse"
+            class="form-control"
+            [class.error]="registerForm.get('adresse')?.invalid && registerForm.get('adresse')?.touched"
+            placeholder="123 Rue du Client, Ville"
+            rows="3"
+          ></textarea>
+          <div class="error-message" *ngIf="getErrorMessage('adresse')">
+            {{ getErrorMessage('adresse') }}
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <div class="password-input-container">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              class="form-control password-input"
+              [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+              placeholder="Mot de passe (min. 8 caractères)"
+            />
+            <button 
+              type="button" 
+              class="password-toggle-btn"
+              (click)="togglePasswordVisibility()"
+              [title]="showPassword ? 'Masquer' : 'Afficher'"
+            >
+              {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+            </button>
+            <button 
+              type="button" 
+              class="generate-password-btn"
+              (click)="generateSecurePassword()"
+              title="Générer un mot de passe sécurisé"
+            >
+              🔐
+            </button>
+          </div>
+          
+          <!-- Indicateur de force du mot de passe -->
+          <div class="password-strength" *ngIf="passwordValidation">
+            <div class="strength-bar">
+              <div 
+                class="strength-fill" 
+                [style.width.%]="passwordValidation.score"
+                [style.background-color]="getPasswordStrengthColor()"
+              ></div>
+            </div>
+            <div class="strength-text">
+              Force: <span [style.color]="getPasswordStrengthColor()">{{ passwordValidation.strength }}</span>
+            </div>
+          </div>
+          
+          <!-- Messages de validation simplifiés -->
+          <div class="password-validation-messages" *ngIf="passwordValidation && passwordValidation.errors.length > 0">
+            <div class="validation-errors">
+              <div *ngFor="let error of passwordValidation.errors" class="error-item">
+                ❌ {{ error }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="error-message" *ngIf="getErrorMessage('password')">
+            {{ getErrorMessage('password') }}
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <div class="password-input-container">
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              class="form-control password-input"
+              [class.error]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
+              placeholder="Confirmer le mot de passe"
+            />
+            <button 
+              type="button" 
+              class="password-toggle-btn"
+              (click)="toggleConfirmPasswordVisibility()"
+              [title]="showConfirmPassword ? 'Masquer' : 'Afficher'"
+            >
+              {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+          
+          <!-- Indicateur de correspondance -->
+          <div class="password-match-indicator" *ngIf="registerForm.get('confirmPassword')?.value">
+            <span 
+              [class.match]="passwordsMatch(registerForm.get('password')?.value, registerForm.get('confirmPassword')?.value)"
+              [class.no-match]="!passwordsMatch(registerForm.get('password')?.value, registerForm.get('confirmPassword')?.value)"
+            >
+              {{ passwordsMatch(registerForm.get('password')?.value, registerForm.get('confirmPassword')?.value) ? '✅ Correspond' : '❌ Ne correspond pas' }}
+            </span>
+          </div>
+          
+          <div class="error-message" *ngIf="getErrorMessage('confirmPassword')">
+            {{ getErrorMessage('confirmPassword') }}
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn-register"
+          [disabled]="isSubmitting"
+        >
+          {{ isSubmitting ? 'Inscription...' : 'S\'inscrire' }}
+        </button>
+        
+        <div class="login-link">
+          <p>Déjà un compte ? <a (click)="navigateToLogin()" class="link">Se connecter</a></p>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

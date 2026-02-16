@@ -1,0 +1,28 @@
+<section class="product-list">
+    <div class="product-listD">
+        <h2>Nouveaux produits</h2>
+        
+        <!-- Loading state -->
+        <div *ngIf="loading" class="loading">
+            <p>Chargement des produits...</p>
+        </div>
+
+        <!-- Error state -->
+        <div *ngIf="error && !loading" class="error">
+            <p>{{ error }}</p>
+        </div>
+
+        <!-- Products grid -->
+        <div *ngIf="!loading && !error" class="product-grid">
+            <app-product-card 
+                *ngFor="let product of products" 
+                [product]="product">
+            </app-product-card>
+        </div> <br> <br>
+
+        <!-- No products state -->
+        <div *ngIf="!loading && !error && products.length === 0" class="no-products">
+            <p>Aucun produit disponible pour le moment.</p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,196 @@
+<nav class="navbar" role="navigation" aria-label="Navigation principale">
+  <div class="navbar-container">
+    <!-- Header de la navbar -->
+    <div class="navbar-header">
+      <!-- Bouton menu mobile -->
+      <button 
+        class="navbar-toggle" 
+        (click)="toggleMenu()" 
+        [attr.aria-expanded]="menuOpen"
+        aria-label="Menu de navigation"
+        aria-controls="navbar-menu">
+        <span class="hamburger" [class.active]="menuOpen">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <!-- Logo -->
+      <div class="navbar-brand">
+        <a href="/" class="logo-link">
+          <img class="img" [src]="'https://res.cloudinary.com/dtpvh5zrk/image/upload/v1752309267/produits/o8pzdz5rhpwqhowlppcm.jpg'" [alt]="'logo'">
+        </a>
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="search-wrapper">
+        <form class="search-form" (submit)="onSearch($event)">
+          <div class="search-input-group">
+            <input 
+              type="search" 
+              class="search-input" 
+              placeholder="Rechercher un produit..."
+              aria-label="Rechercher un produit"
+              [(ngModel)]="searchTerm"
+              name="search" />
+            <button type="submit" class="search-button" aria-label="Rechercher">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Actions utilisateur -->
+      <div class="navbar-actions">
+        <!-- Boutons d'authentification -->
+        <div *ngIf="!isAuthenticated" class="auth-buttons">
+          <button class="btn btn-outline" (click)="navigateToLogin()">
+            <span class="btn-text">Connexion</span>
+          </button>
+        </div>
+
+        <!-- Actions utilisateur connecté -->
+        <div *ngIf="isAuthenticated" class="user-actions">
+          <div class="user-menu">
+            <div class="user">
+              <!-- Nom affiché seulement sur desktop -->
+              <span *ngIf="userName || Name" class="user-name">
+                {{ Name || '' }} {{ userName || '' }} 
+              </span>
+
+              <button class="user-button" (click)="toggleUserMenu()" aria-label="Menu utilisateur">
+                <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </button>
+            </div>
+
+            <div class="user-dropdown" [class.show]="userMenuOpen">
+              <!-- Informations utilisateur (visible sur mobile) -->
+              <div class="dropdown-item user-info-item" *ngIf="userName || Name">
+                {{ Name || '' }} {{ userName || '' }}
+              </div>
+              
+              <button class="dropdown-item logout-item" (click)="logout()">
+               
+                Déconnexion
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panier avec animation et popup -->
+        <div class="cart-wrapper">
+          <button class="cart-button" (click)="navigateToCart()" aria-label="Panier">
+            <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span 
+              class="cart-badge" 
+              *ngIf="cartItemCount > 0" 
+              [class.animate]="cartBadgeAnimate"
+              [attr.aria-label]="cartItemCount + ' articles dans le panier'">
+              {{ cartItemCount }}
+            </span>
+          </button>
+
+          <!-- Popup première visite -->
+          <div class="cart-popup" *ngIf="showCartPopup">
+            <button class="cart-popup-close" (click)="closeCartPopup()" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+            <div class="cart-popup-content">
+              <div class="cart-popup-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+              </div>
+              <p class="cart-popup-text">
+                Produit ajouté au panier !<br>
+                <strong>Cliquez ici pour voir votre panier</strong>
+              </p>
+              <div class="cart-popup-arrow">▼</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu de navigation -->
+    <div class="navbar-menu" id="navbar-menu" [class.show]="menuOpen">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="/" class="nav-link" (click)="closeMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9,22 9,12 15,12 15,22"></polyline>
+            </svg>
+            Accueil
+          </a>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link-with-dropdown">
+            <a href="/listproduit" class="nav-link" (click)="navigateToListProduit(); closeMenu()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              Produits
+            </a>
+            <button 
+              class="category-dropdown-toggle" 
+              (click)="toggleCategoryDropdown()"
+              [class.active]="showCategoryDropdown"
+              aria-label="Sélectionner une catégorie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <polyline points="6,9 12,15 18,9"></polyline>
+              </svg>
+            </button>
+            <div class="category-dropdown" [class.show]="showCategoryDropdown">
+              <div class="category-dropdown-content">
+                <button 
+                  class="category-item" 
+                  (click)="selectCategory('')"
+                  [class.active]="selectedCategory === ''">
+                  <span class="category-name">Toutes les catégories</span>
+                </button>
+                <button 
+                  *ngFor="let category of categories" 
+                  class="category-item" 
+                  (click)="selectCategory(category.id)"
+                  [class.active]="selectedCategory === category.id">
+                  <span class="category-name">{{ category.nom }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item" *ngIf="isAuthenticated">
+          <a href="/commande" class="nav-link" (click)="navigateToCommande(); closeMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 12l2 2 4-4"></path>
+              <path d="M21 12c-1 0-2-1-2-2s1-2 2-2 2 1 2 2-1 2-2 2z"></path>
+              <path d="M3 12c1 0 2-1 2-2s-1-2-2-2-2 1-2 2 1 2 2 2z"></path>
+              <path d="M12 3c0 1-1 2-2 2s-2-1-2-2 1-2 2-2 2 1 2 2z"></path>
+              <path d="M12 21c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z"></path>
+            </svg>
+            Mes commandes
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

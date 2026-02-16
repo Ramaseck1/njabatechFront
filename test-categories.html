@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Catégories</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .test-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .test-info {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .test-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        
+        .test-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        
+        .status.success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🎯 Test des Catégories</h1>
+        
+        <div class="test-info">
+            <h3>Informations de test :</h3>
+            <ul>
+                <li>Backend URL: http://localhost:3003/api</li>
+                <li>Frontend URL: http://localhost:4200</li>
+                <li>Composant: category-icons</li>
+            </ul>
+        </div>
+        
+        <div class="test-info">
+            <h3>Actions de test :</h3>
+            <button class="test-button" onclick="testBackend()">Test Backend</button>
+            <button class="test-button" onclick="testFrontend()">Test Frontend</button>
+            <button class="test-button" onclick="clearStatus()">Effacer Status</button>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            const statusClass = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            statusDiv.innerHTML = `<div class="status ${statusClass}">${message}</div>`;
+        }
+        
+        function clearStatus() {
+            document.getElementById('status').innerHTML = '';
+        }
+        
+        async function testBackend() {
+            try {
+                showStatus('Test du backend en cours...', 'info');
+                const response = await fetch('http://localhost:3003/api/categories');
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✅ Backend OK! ${data.data.categories.length} catégories trouvées`, 'success');
+                    console.log('Backend response:', data);
+                } else {
+                    showStatus(`❌ Backend Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Erreur de connexion au backend: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testFrontend() {
+            try {
+                showStatus('Test du frontend en cours...', 'info');
+                const response = await fetch('http://localhost:4200');
+                
+                if (response.ok) {
+                    showStatus('✅ Frontend accessible sur http://localhost:4200', 'success');
+                } else {
+                    showStatus(`❌ Frontend Error: ${response.status} ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Erreur de connexion au frontend: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html> 
