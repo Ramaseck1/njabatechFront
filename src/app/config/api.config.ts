@@ -1,12 +1,12 @@
 export const API_CONFIG = {
   // URL de développement (localhost)
-  DEV_API_URL: 'https://njabatech-back-kuxy.vercel.app/api',
+  DEV_API_URL: 'https://backendv1-7-9yc0.onrender.com/api',
   
   // URL de production
-  PROD_API_URL: 'https://njabatech-back-kuxy.vercel.app/api',
+  PROD_API_URL: 'https://backendv1-7-9yc0.onrender.com/api',
   
   // URL actuelle (peut être changée selon l'environnement)
-  API_URL: 'https://njabatech-back-kuxy.vercel.app/api'
+  API_URL: 'https://backendv1-7-9yc0.onrender.com/api'
 };
 
 // Fonction pour obtenir l'URL selon l'environnement
